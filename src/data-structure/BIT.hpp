@@ -1,19 +1,12 @@
 struct BIT {
    V<ll> a;
    BIT(ll n) : a(n + 1) {}
-   void add(ll i, ll x) {  // A[i] += x
-      i++;
-      while(i < sz(a)) {
-         a[i] += x;
-         i += i & -i;
-      }
+   void add(ll i, ll x) { // A[i] += x
+      for(i++; i < sz(d); i += i & -i) d[i] += x;
    }
    ll sum(ll r) {
       ll s = 0;
-      while(r) {
-         s += a[r];
-         r -= r & -r;
-      }
+      for(; r; r -= r & -r) s += d[r];
       return s;
    }
    ll sum(ll l, ll r) {  // sum of A[l, r)

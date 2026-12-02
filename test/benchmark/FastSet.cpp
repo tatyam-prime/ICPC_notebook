@@ -21,7 +21,7 @@ int main() {
    cout << "N = " << N << ", MAX = " << MAX << endl;
    vector<ll> query(N);
    rep(i, 0, N) query[i] = rnd() >> 2;
-   shuffle(all(query), rnd);
+   ranges::shuffle(query, rnd);
    {
       std::set<ll> s;
       test(

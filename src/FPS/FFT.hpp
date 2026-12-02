@@ -28,7 +28,7 @@ V<mm> conv(V<mm> a, V<mm> b) {
    fft(b);
    mm inv = mm(n).inv();
    rep(i, 0, n) a[i] *= b[i] * inv;
-   reverse(1 + all(a));
+   ranges::reverse(a | views::drop(1));
    fft(a);
    a.resize(s);
    return a;

@@ -8,5 +8,5 @@ int main() {
    cin >> S;
    const ll N = sz(S);
    auto [sa, lcp] = SA(S);
-   cout << N * (N + 1) / 2 - accumulate(all(lcp), 0LL) << endl;
+   cout << N * (N + 1) / 2 - accumulate(lcp.begin(), lcp.end(), 0LL) << endl;
 }

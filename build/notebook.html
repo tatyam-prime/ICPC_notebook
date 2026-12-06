@@ -289,6 +289,7 @@ mjx-container[jax="SVG"] path[data-c], mjx-container[jax="SVG"] use[data-c] {
     </ol>
     <li><a class="section" href="#graph/tree">graph/tree</a></li>
     <ol>
+    <li><a href="#LCA.hpp">LCA.hpp</a></li>
     </ol>
     <li><a class="section" href="#flow">flow</a></li>
     <ol>
@@ -763,6 +764,33 @@ V<span class="token operator">&lt;</span>mm<span class="token operator">></span>
     <h2 class="section" id="graph">graph</h2>
 
     <h2 class="section" id="graph/tree">graph/tree</h2>
+
+    <div class="filename">
+        <h2 id="LCA.hpp">LCA.hpp</h2>
+        md5: db98f8
+
+    </div>
+    <div class="content content-hpp">
+    <pre><code><span class="token comment">// HLD-based LCA</span>
+<span class="token comment">// g: V&lt;V&lt;ll>> の隣接リスト</span>
+<span class="token keyword">struct</span> <span class="token class-name">LCA</span> <span class="token punctuation">{</span>
+   V<span class="token operator">&lt;</span>ll<span class="token operator">></span> p<span class="token punctuation">,</span> s<span class="token punctuation">,</span> h<span class="token punctuation">;</span>
+   <span class="token comment">// V&lt;ll> d; ← dist 関数が欲しい場合</span>
+   <span class="token function">LCA</span><span class="token punctuation">(</span>ll n<span class="token punctuation">,</span> <span class="token keyword">auto</span><span class="token operator">&amp;</span> g<span class="token punctuation">,</span> ll r <span class="token operator">=</span> <span class="token number">0</span><span class="token punctuation">)</span> <span class="token operator">:</span> <span class="token function">p</span><span class="token punctuation">(</span>n<span class="token punctuation">,</span> r<span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token function">s</span><span class="token punctuation">(</span>n<span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token function">h</span><span class="token punctuation">(</span>n<span class="token punctuation">,</span> r<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      V<span class="token operator">&lt;</span>ll<span class="token operator">></span> q<span class="token punctuation">{</span>r<span class="token punctuation">}</span><span class="token punctuation">;</span>
+      <span class="token function">rep</span><span class="token punctuation">(</span>i<span class="token punctuation">,</span> <span class="token number">0</span><span class="token punctuation">,</span> n<span class="token punctuation">)</span> <span class="token function">each</span><span class="token punctuation">(</span>u<span class="token punctuation">,</span> g<span class="token punctuation">[</span>q<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token keyword">if</span><span class="token punctuation">(</span>u <span class="token operator">!=</span> p<span class="token punctuation">[</span>q<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">)</span> p<span class="token punctuation">[</span>u<span class="token punctuation">]</span> <span class="token operator">=</span> q<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">,</span> q<span class="token punctuation">.</span><span class="token function">push_back</span><span class="token punctuation">(</span>u<span class="token punctuation">)</span><span class="token punctuation">;</span>
+      <span class="token keyword">for</span><span class="token punctuation">(</span>ll i <span class="token operator">=</span> n<span class="token punctuation">;</span> <span class="token operator">--</span>i<span class="token punctuation">;</span><span class="token punctuation">)</span> s<span class="token punctuation">[</span>p<span class="token punctuation">[</span>q<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">]</span> <span class="token operator">+=</span> s<span class="token punctuation">[</span>q<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+      <span class="token function">each</span><span class="token punctuation">(</span>v<span class="token punctuation">,</span> q<span class="token punctuation">)</span> h<span class="token punctuation">[</span>v<span class="token punctuation">]</span> <span class="token operator">=</span> s<span class="token punctuation">[</span>v<span class="token punctuation">]</span> <span class="token operator">*</span> <span class="token number">2</span> <span class="token operator">></span> s<span class="token punctuation">[</span>p<span class="token punctuation">[</span>v<span class="token punctuation">]</span><span class="token punctuation">]</span> <span class="token operator">?</span> h<span class="token punctuation">[</span>p<span class="token punctuation">[</span>v<span class="token punctuation">]</span><span class="token punctuation">]</span> <span class="token operator">:</span> v<span class="token punctuation">;</span>
+      <span class="token comment">// d.resize(n); rep(i, 1, n) d[q[i]] = d[p[q[i]]] + 1;</span>
+   <span class="token punctuation">}</span>
+   ll <span class="token function">lca</span><span class="token punctuation">(</span>ll u<span class="token punctuation">,</span> ll v<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      <span class="token keyword">while</span><span class="token punctuation">(</span>h<span class="token punctuation">[</span>u<span class="token punctuation">]</span> <span class="token operator">!=</span> h<span class="token punctuation">[</span>v<span class="token punctuation">]</span><span class="token punctuation">)</span> s<span class="token punctuation">[</span>h<span class="token punctuation">[</span>u<span class="token punctuation">]</span><span class="token punctuation">]</span> <span class="token operator">></span> s<span class="token punctuation">[</span>h<span class="token punctuation">[</span>v<span class="token punctuation">]</span><span class="token punctuation">]</span> <span class="token operator">?</span> v <span class="token operator">=</span> p<span class="token punctuation">[</span>h<span class="token punctuation">[</span>v<span class="token punctuation">]</span><span class="token punctuation">]</span> <span class="token operator">:</span> u <span class="token operator">=</span> p<span class="token punctuation">[</span>h<span class="token punctuation">[</span>u<span class="token punctuation">]</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+      <span class="token keyword">return</span> s<span class="token punctuation">[</span>u<span class="token punctuation">]</span> <span class="token operator">></span> s<span class="token punctuation">[</span>v<span class="token punctuation">]</span> <span class="token operator">?</span> u <span class="token operator">:</span> v<span class="token punctuation">;</span>
+   <span class="token punctuation">}</span>
+   <span class="token comment">// ll dist(ll u, ll v) { return d[u] + d[v] - 2 * d[lca(u, v)]; }</span>
+<span class="token punctuation">}</span><span class="token punctuation">;</span>
+</code></pre>
+</div>
 
     <h2 class="section" id="flow">flow</h2>
 

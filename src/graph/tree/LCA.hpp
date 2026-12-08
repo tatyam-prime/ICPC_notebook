@@ -1,5 +1,4 @@
-// HLD-based LCA
-// g: V<V<ll>> の隣接リスト
+// HLD-based LCA (g: V<V<ll>> の隣接リスト)
 struct LCA {
    V<ll> p, s, h;
    // V<ll> d; ← dist 関数が欲しい場合

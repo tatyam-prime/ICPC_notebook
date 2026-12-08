@@ -1,5 +1,5 @@
 ---
-title: LCA (最小共通祖先)
+title: LCA (最小共通祖先)・木上の距離
 documentation_of: //src/graph/tree/LCA.hpp
 ---
 

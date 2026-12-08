@@ -17,7 +17,7 @@ documentation_of: //src/flow/Hungarian.hpp
 
 ## 計算量
 
-- $O(N^2 M)$
+- $O(N^2 M)$ 時間
 
 ## 実装について
 

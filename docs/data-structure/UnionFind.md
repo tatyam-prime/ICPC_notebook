@@ -13,4 +13,4 @@ documentation_of: //src/data-structure/UnionFind.hpp
 - `bool unite(ll i, ll j)`：頂点 $i, j$ を結ぶ辺を追加する．$i, j$ がもともと連結だったら `false` を返す
 - `ll size(ll i)`：頂点 $i$ を含む連結成分の頂点数
 
-計算量 $O(\alpha(n))$ / クエリ (ならし)
+計算量 $O(\alpha(n))$ 時間 / クエリ (ならし)

@@ -20,7 +20,12 @@ GCC (libstdc++) の拡張ライブラリ．GCC 以外 (clang + libc++ など) �
 - `HashSet<ll, ll> m({}, {}, {}, {}, {1 << 16})`：初期サイズを $2^{16}$ にする (2 冪にすること)．リハッシュの回数を減らせる
 - ハッシュ関数 `H` は整数のキーにしか使えない．`pair` などは整数に詰めるか `H` を書き換える
 
-計算量 期待 $O(1)$ / クエリ
+計算量 期待 $O(1)$ 時間 / クエリ
+
+#### 注意点
+
+- `bucket_size` をかならず 2 冪にするため，`i := hash(x) % bucket_size` はビット演算で高速に計算できます．
+- insert では，まず `bucket[i]` を試し，埋まっていれば `bucket[i+1]` を試し，… を繰り返します．したがって，**`hash(x) % bucket_size` の値が連続していると，計算量が悪化します．**
 
 ### `TreeSet<K, T = null_type>`
 
@@ -34,4 +39,4 @@ GCC (libstdc++) の拡張ライブラリ．GCC 以外 (clang + libc++ など) �
 - `find_by_order(k)`：小さい方から $k$ 番目 (0-indexed) の要素の iterator を返す．$k \geq$ `size()` なら `end()`
 - `order_of_key(x)`：$x$ 未満の要素数を返す
 
-計算量 $O(\log n)$ / クエリ
+計算量 $O(\log n)$ 時間 / クエリ

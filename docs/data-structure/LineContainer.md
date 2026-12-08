@@ -7,7 +7,7 @@ documentation_of: //src/data-structure/LineContainer.hpp
 
 ## 使い方
 
-$1$ 次関数の追加と，ある $x$ における最大値の取得が $O(\log n)$ / クエリ で行えるデータ構造です．
+$1$ 次関数の追加と，ある $x$ における最大値の取得が $O(\log n)$ 時間 / クエリ で行えるデータ構造です．
 
 - `LineContainer()`：空の LineContainer を作る
 - `void add(ll a, ll b)`：$1$ 次関数 $ax + b$ を追加する

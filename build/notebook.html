@@ -786,7 +786,7 @@ V<span class="token operator">&lt;</span>mm<span class="token operator">></span>
         md5: 3b875c
     </div>
     <div class="content content-hpp">
-    <pre><code><span class="token comment">// O(V^2 E) 時間 / O(FE) 時間 / O(E√E) 時間 (辺容量が定数)</span>
+    <pre><code><span class="token comment">// O(V^2 E) 時間 / O(FE) 時間 / O(E√E) 時間 (辺容量が定数) / O(k E√V) 時間 (頂点容量の平均が k)</span>
 <span class="token keyword">struct</span> <span class="token class-name">Dinic</span> <span class="token punctuation">{</span>
    <span class="token keyword">struct</span> <span class="token class-name">E</span> <span class="token punctuation">{</span>
       ll to<span class="token punctuation">,</span> rev<span class="token punctuation">,</span> c<span class="token punctuation">;</span>

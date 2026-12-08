@@ -11,12 +11,11 @@
 ## private なコピーを作るには
 
 1. 新規 private repository を作る
-2. repository の Settings -> Actions -> Workflow permissions を Read and Write に設定
-3. `git clone https://github.com/tatyam-prime/ICPC_notebook.git && cd ICPC_notebook`
-4. `git remote set-url origin {your_private_repository_url}`
-5. `git commit -m "test" --allow-empty && git push`
-6. workflow が動くことを確認
-7. [README.md](README.md) をいい感じに修正
+2. `git clone https://github.com/tatyam-prime/ICPC_notebook.git && cd ICPC_notebook`
+3. `git remote set-url origin {your_private_repository_url}`
+4. `git commit -m "test" --allow-empty && git push`
+5. workflow が動くことを確認
+6. [README.md](README.md) をいい感じに修正
 
 ## 内容を変更するには
 
@@ -37,14 +36,16 @@
     - `brew install node` / <https://learn.microsoft.com/ja-jp/windows/dev-environment/javascript/nodejs-on-wsl>
 - clang-format
     - `brew install clang-format` / `sudo apt install clang-format`
-- vivliostyle
-    - `npm install -g @vivliostyle/cli`
-- その他依存関係
+- g++
+    - `brew install gcc` / `sudo apt install g++`
+- vivliostyle などの依存関係 (バージョンは package.json で固定)
     - `npm install`
 - pdftotext: PDF から行が欠落していないか確認する
     - `brew install poppler` / `sudo apt install poppler-utils`
-- (使うなら) competitive-verifier
-    - `uv tool install competitive-verifier`
+- (手元で verify するなら) uv
+    - `brew install uv` / <https://docs.astral.sh/uv/getting-started/installation/>
+- (手元でドキュメントページを作るなら) Ruby・Bundler
+    - `brew install ruby` / `sudo apt install ruby-bundler`
 
 ### PDF を生成する
 

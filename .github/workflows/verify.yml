@@ -209,10 +209,10 @@ jobs:
           node-version: '24'
           cache: npm
 
-      - name: Install Vivliostyle
-        run: npm install --global @vivliostyle/cli clang-format
+      - name: Install clang-format
+        run: npm install --global clang-format
 
-      - name: Install dependencies
+      - name: Install dependencies (including Vivliostyle)
         run: npm ci
 
       - name: Build PDF
@@ -342,9 +342,6 @@ jobs:
           destination: _jekyll
           write-summary: true
 
-      - name: Set up Pages
-        uses: actions/configure-pages@v5
-
       - name: Build documentation with Jekyll
         uses: actions/jekyll-build-pages@v1
         with:
@@ -434,7 +431,12 @@ jobs:
           DIR=$(mktemp -d)
           tar -xzf site-output.tar.gz -C "$DIR"
           git clean -dfx
-          git switch gh-pages
+          # private なコピーを作った直後などで gh-pages がまだなければ、空のブランチから作る
+          if git rev-parse --verify --quiet refs/remotes/origin/gh-pages > /dev/null; then
+            git switch gh-pages
+          else
+            git switch --orphan gh-pages
+          fi
           git rm -rf --ignore-unmatch .
           cp -R "$DIR"/. .
           git add -- .

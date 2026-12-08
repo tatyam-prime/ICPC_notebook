@@ -36,7 +36,7 @@ def length_pt(v):
 
 
 def page_margins(css):
-    """@page の margin (上, 下) を pt で返す。読めなければ None"""
+    """@page の margin (上, 右, 下, 左) を pt で返す。読めなければ None"""
     m = re.search(r"@page\s*\{[^{}]*?margin\s*:\s*([^;}]+)", css)
     if not m:
         return None
@@ -47,8 +47,16 @@ def page_margins(css):
     if not 1 <= len(v) <= 4:
         return None
     top = v[0]
+    right = v[1] if len(v) >= 2 else v[0]
     bottom = v[2] if len(v) >= 3 else v[0]
-    return top, bottom
+    left = v[3] if len(v) >= 4 else right
+    return top, right, bottom, left
+
+
+def column_count(css):
+    """印刷時の段数 (column-count) を返す。書かれていなければ None"""
+    m = re.search(r"column-count\s*:\s*(\d+)", css)
+    return int(m.group(1)) if m else None
 
 
 def read_text(path):
@@ -66,7 +74,9 @@ class Word:
         self.h = y1 - y0
 
 
-def pdf_words(pdf):
+def pdf_words(pdf, cols, left, right):
+    """各ページの単語を、どの段から始まるかとともに返す
+    左右の余白を除いた幅を cols 等分した境界は、余白や段間の幅によらず必ず段と段の間に入る"""
     out = subprocess.run(["pdftotext", "-bbox", pdf, "-"], check=True,
                          capture_output=True, text=True, encoding="utf-8").stdout
     out = re.sub(r"<!DOCTYPE[^>]*>", "", out).replace('xmlns="http://www.w3.org/1999/xhtml"', "")
@@ -76,15 +86,16 @@ def pdf_words(pdf):
         words = []
         for w in page.iter("word"):
             x0, y0, y1 = float(w.get("xMin")), float(w.get("yMin")), float(w.get("yMax"))
-            words.append(Word(len(pages) + 1, 0 if x0 < W / 2 else 1, x0, y0, y1, w.text or ""))
+            col = min(cols - 1, max(0, int((x0 - left) * cols / (W - left - right))))
+            words.append(Word(len(pages) + 1, col, x0, y0, y1, w.text or ""))
         pages.append((W, H, words))
     return pages
 
 
-def reading_order(words):
+def reading_order(words, cols):
     """段ごとに、縦方向の中心が近い単語を 1 行にまとめ、行内は左から並べる"""
     lines = []
-    for col in (0, 1):
+    for col in range(cols):
         cur = []
         for w in sorted((w for w in words if w.col == col), key=lambda w: w.cy):
             if cur and w.cy - cur[0].cy > 0.5 * min(cur[0].h, w.h):
@@ -148,24 +159,29 @@ def main():
     errors = []
 
     # ---- PDF のテキスト (ヘッダーを除いた本文) を読み順に並べる ----
-    margins = page_margins(read_text(os.path.join(css_dir, "base.css")))
-    m = re.search(r'@top-left\s*\{\s*content:\s*"((?:[^"\\]|\\.)*)"', read_text(os.path.join(css_dir, "notebook.css")))
+    base_css = read_text(os.path.join(css_dir, "base.css"))
+    notebook_css = read_text(os.path.join(css_dir, "notebook.css"))
+    margins = page_margins(base_css)
+    m = re.search(r'@top-left\s*\{\s*content:\s*"((?:[^"\\]|\\.)*)"', notebook_css)
     header_words = set(m.group(1).split() if m else []) | {"Page", "of"}
     if margins is None:
         print("warning: @page の margin を読めないため、余白へのはみ出しは確認しません")
+    top, right, bottom, left = margins or (None, 0, None, 0)
+    # 段数は build/build.js の num_columns (notebook.css) が base.css より優先される
+    cols = column_count(notebook_css) or column_count(base_css) or 1
 
     stream = []  # (正規化した文字列, page, col, y)
-    for W, H, words in pdf_words(pdf):
+    for W, H, words in pdf_words(pdf, cols, left, right):
         body = []
         for w in words:
-            if margins and w.cy < margins[0]:  # ヘッダー領域
+            if margins and w.cy < top:  # ヘッダー領域
                 if w.text not in header_words and not w.text.isdigit():
                     errors.append(f"page {w.page}: ヘッダー領域に本文の文字列 {w.text!r} があります (前のページからあふれた行の可能性)")
                 continue
-            if margins and w.cy > H - margins[1]:
+            if margins and w.cy > H - bottom:
                 errors.append(f"page {w.page}: 下余白に本文の文字列 {w.text!r} があります (段からあふれています)")
             body.append(w)
-        for line in reading_order(body):
+        for line in reading_order(body, cols):
             stream.append((norm("".join(w.text for w in line)), line[0].page, line[0].col, line[0].y0))
     S = "".join(t for t, *_ in stream)
     where = []  # S の各文字がどこにあるか
@@ -174,7 +190,7 @@ def main():
 
     def at(pos):
         p, c, y = where[min(pos, len(where) - 1)] if where else (0, 0, 0)
-        return f"page {p} {'左右'[c]}段 y={y:.0f}pt"
+        return f"page {p} {c + 1}段目 y={y:.0f}pt"
 
     # ---- HTML の本文を読む ----
     parser = Expected()

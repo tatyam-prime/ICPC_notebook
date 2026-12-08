@@ -55,19 +55,28 @@ let codeContent = "";
 let ToCContent = "";
 
 // ファイルを開いて中身を取り出し、拡張子によって prism.js でパース & HTML エンコードを行う
-async function addCode(folder, filename) {
-    let text = fs.readFileSync(folder + "/" + filename).toString();
+async function addCode(section, filename) {
+    const path = `src/${section}/${filename}`;
+    const bytes = fs.readFileSync(path);
+    let text = bytes.toString();
 
-    // タイトル行
+    // タイトル行 (別のフォルダに同じ名前のファイルがあっても id がぶつからないよう、id はフォルダ込みにする)
+    // (href は URL なので、% などを含むファイル名でも壊れないようにエンコードする)
+    const id = `${section}/${filename}`;
+    const name = html_escape(filename);
     ToCContent += `
-    <li><a href="#${filename}">${filename}</a></li>`;
+    <li><a href="#${html_escape(encodeURIComponent(id))}">${name}</a></li>`;
     codeContent += `
     <div class="filename">
-        <h2 id="${filename}">${filename}</h2>`;
+        <h2 id="${html_escape(id)}">${name}</h2>`;
 
-    // C++ ならハッシュ値を計算
+    // C++ ならハッシュ値を計算 (hash.sh が失敗したら、間違ったハッシュを載せずにビルドを止める)
+    // (ハッシュは、コンテストで sh hash.sh に貼るのと同じく、ファイルのバイト列そのものから計算する)
     if (filename.endsWith(".cpp") || filename.endsWith(".hpp")) {
-        var text_hash = cp.execSync(`cat ${folder}/${filename} | sh build/hash.sh`);
+        const text_hash = cp.execSync("sh build/hash.sh", { input: bytes }).toString().trim();
+        if (!/^[0-9a-f]{6}$/.test(text_hash)) {
+            throw new Error(`${path}: md5 を計算できません (build/hash.sh の出力: ${JSON.stringify(text_hash)})`);
+        }
         codeContent += `
         md5: ${text_hash}`;
     }
@@ -79,7 +88,7 @@ async function addCode(folder, filename) {
         if (filename.endsWith(".md")) {
             const html = await marked.parse(text, { gfm: true });
             if (mathErrors.length) {
-                throw new Error(`${folder}/${filename}:\n  ${mathErrors.splice(0).join("\n  ")}`);
+                throw new Error(`${path}:\n  ${mathErrors.splice(0).join("\n  ")}`);
             }
             return html;
         }
@@ -133,7 +142,7 @@ async function main() {
             // フォルダ内のファイルを読み込む
             for (const file of fs.readdirSync(folder)) {
                 if (fs.statSync(folder + "/" + file).isFile()) {
-                    await addCode(folder, file);
+                    await addCode(section, file);
                 }
             }
         } else {

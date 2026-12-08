@@ -7,6 +7,14 @@ VERIFY_PREV_RESULT = $(if $(wildcard $(VERIFY_RESULT)),--prev-result $(VERIFY_RE
 
 CHECK_PDF = python3 build/check_pdf.py notebook.pdf build/notebook.html
 
+# vivliostyle は package.json でバージョンを固定している (npm install で入る)
+VIVLIOSTYLE = node_modules/.bin/vivliostyle
+
+# フォルダの深さによらず、すべてのファイルを対象にする
+# (フォルダも前提に含めて、ファイルを削除したときも作り直す)
+SRC = $(shell find src)
+TEST = $(shell find test)
+
 # pdftotext があれば、PDF から行が欠落していないかも確認する
 build: notebook.pdf
 	@if command -v pdftotext > /dev/null; then \
@@ -18,8 +26,8 @@ build: notebook.pdf
 check: notebook.pdf
 	$(CHECK_PDF)
 
-verify: $(wildcard src/*/* test/* test/*/*)
-	clang-format -i test/*/*.test.cpp test/*.hpp
+verify:
+	clang-format -i $(filter %.test.cpp %.hpp,$(TEST))
 	competitive-verifier oj-resolve --exclude node_modules test/benchmark --config .competitive-verifier/config.toml > $(VERIFY_FILES)
 	competitive-verifier verify --verify-json $(VERIFY_FILES) --check-error --output $(VERIFY_RESULT) $(VERIFY_PREV_RESULT)
 
@@ -40,10 +48,11 @@ serve: build verify
 	bundle exec jekyll serve --incremental
 
 notebook.pdf: build/base.css build/notebook.css build/notebook.html
-	vivliostyle build build/notebook.html -o notebook.pdf
+	$(VIVLIOSTYLE) build build/notebook.html -o notebook.pdf
 
-build/notebook.html: build/build.js $(wildcard src/*/* src/*/*/*) .clang-format
-	clang-format -i $(wildcard src/*/*.hpp src/*/*/*.hpp)
+# package-lock.json: 依存 (vivliostyle など) のバージョンを変えたときも作り直す
+build/notebook.html: build/build.js build/hash.sh package-lock.json $(SRC) .clang-format
+	clang-format -i $(filter %.cpp %.hpp,$(SRC))
 	node build/build.js
 
 build/notebook.css: build/build.js

@@ -1,4 +1,4 @@
-// O(V^2 E) 時間 / O(FE) 時間 / O(E√E) 時間 (辺容量が定数)
+// O(V^2 E) 時間 / O(FE) 時間 / O(E√E) 時間 (辺容量が定数) / O(k E√V) 時間 (頂点容量の平均が k)
 struct Dinic {
    struct E {
       ll to, rev, c;

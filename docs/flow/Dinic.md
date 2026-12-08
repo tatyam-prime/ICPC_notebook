@@ -18,10 +18,10 @@ documentation_of: //src/flow/Dinic.hpp
 
 ## 計算量
 
-- $O(V^2 E)$
-- 流量を $F$ として $O(FE)$
-- 容量が定数のとき $O(E \sqrt{E})$
-    - 二部マッチングでは $O(E \sqrt{V})$
+- $O(V^2 E)$ 時間
+- 流量を $F$ として $O(FE)$ 時間
+- 容量が定数のとき $O(E \sqrt{E})$ 時間
+- 頂点容量の平均値を $k$ として，$O(k \cdot E \sqrt{V})$ 時間
 
 ## 実装について
 

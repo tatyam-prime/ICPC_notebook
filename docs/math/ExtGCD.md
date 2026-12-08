@@ -6,7 +6,7 @@ documentation_of: //src/math/ExtGCD.hpp
 
 ## 使い方
 
-- `ll extgcd(ll a, ll b, ll& x, ll& y)`：$\text{gcd}(a, b)$ を返す．$(x, y)$ には，$ax + by = \text{gcd}(a, b)$ の整数解であって $\|x\| + \|y\|$ が最小のものが代入される．
+- `ll extgcd(ll a, ll b, ll& x, ll& y)`：$\text{gcd}(a, b)$ を返す．$(x, y)$ には，$ax + by = \text{gcd}(a, b)$ の整数解であって $\lvert x \rvert + \lvert y \rvert$ が最小のものが代入される．
     - $O(\log(x + y))$ 時間
 
 ## 使い方 (応用)

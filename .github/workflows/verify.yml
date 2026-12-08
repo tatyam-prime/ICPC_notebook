@@ -216,7 +216,8 @@ jobs:
         run: npm ci
 
       - name: Build PDF
-        run: make build
+        # 欠落チェックは check-pdf ジョブで行う (ここで失敗すると publish が止まるため)
+        run: make notebook.pdf
 
       - name: Package generated files
         run: |

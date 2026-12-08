@@ -28,14 +28,12 @@
 
 - [Makefile](Makefile) で clang-format による自動フォーマットを行っています．フォーマットの設定は [.clang-format](.clang-format) で変更できます．
 - .md 中の数式 (`$...$` / `$$...$$`) はビルド時に MathJax で SVG に変換されます．中身は TeX としてそのまま解釈されます．
-- CI は PDF から行が欠落していないかを [build/check_pdf.py](build/check_pdf.py) で確認し，欠落があれば PDF を公開したうえで失敗します．
 
 ## 手元で動かすには
 
 ### 事前にインストールするもの
 
-- node.js
-- npm
+- node.js・npm
     - `brew install node` / <https://learn.microsoft.com/ja-jp/windows/dev-environment/javascript/nodejs-on-wsl>
 - clang-format
     - `brew install clang-format` / `sudo apt install clang-format`
@@ -43,18 +41,14 @@
     - `npm install -g @vivliostyle/cli`
 - その他依存関係
     - `npm install`
+- pdftotext: PDF から行が欠落していないか確認する
+    - `brew install poppler` / `sudo apt install poppler-utils`
 - (使うなら) competitive-verifier
     - `uv tool install competitive-verifier`
-- (使うなら) pdftotext
-    - `brew install poppler` / `sudo apt install poppler-utils`
 
 ### PDF を生成する
 
 1. `make build`
-
-### PDF から行が欠落していないか確認する
-
-1. `make check`
 
 ### competitive-verifier で verify
 

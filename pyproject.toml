@@ -1,0 +1,7 @@
+# competitive-verifier (ライブラリの verify とドキュメントの生成に使う) のバージョンを固定する
+# 依存も含めて uv.lock に固定されるので、手元 (make verify) と CI で同じものが動く
+[project]
+name = "icpc-notebook"
+version = "0.0.0"
+requires-python = ">=3.10"
+dependencies = ["competitive-verifier==4.1.2"]

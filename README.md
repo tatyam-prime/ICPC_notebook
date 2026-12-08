@@ -36,14 +36,16 @@
     - `brew install node` / <https://learn.microsoft.com/ja-jp/windows/dev-environment/javascript/nodejs-on-wsl>
 - clang-format
     - `brew install clang-format` / `sudo apt install clang-format`
-- g++: md5 の計算に使う
+- g++
     - `brew install gcc` / `sudo apt install g++`
 - vivliostyle などの依存関係 (バージョンは package.json で固定)
     - `npm install`
 - pdftotext: PDF から行が欠落していないか確認する
     - `brew install poppler` / `sudo apt install poppler-utils`
-- (使うなら) competitive-verifier
-    - `uv tool install competitive-verifier`
+- (手元で verify するなら) uv
+    - `brew install uv` / <https://docs.astral.sh/uv/getting-started/installation/>
+- (手元でドキュメントページを作るなら) Ruby・Bundler
+    - `brew install ruby` / `sudo apt install ruby-bundler`
 
 ### PDF を生成する
 

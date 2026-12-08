@@ -9,6 +9,8 @@ CHECK_PDF = python3 build/check_pdf.py notebook.pdf build/notebook.html
 
 # vivliostyle は package.json でバージョンを固定している (npm install で入る)
 VIVLIOSTYLE = node_modules/.bin/vivliostyle
+# competitive-verifier は pyproject.toml / uv.lock でバージョンを固定している (uv run が入れる)
+CV = uv run --locked competitive-verifier
 
 # フォルダの深さによらず、すべてのファイルを対象にする
 # (フォルダも前提に含めて、ファイルを削除したときも作り直す)
@@ -27,9 +29,10 @@ check: notebook.pdf
 	$(CHECK_PDF)
 
 verify:
+	mkdir -p $(VERIFY_DIR)
 	clang-format -i $(filter %.test.cpp %.hpp,$(TEST))
-	competitive-verifier oj-resolve --exclude node_modules test/benchmark --config .competitive-verifier/config.toml > $(VERIFY_FILES)
-	competitive-verifier verify --verify-json $(VERIFY_FILES) --check-error --output $(VERIFY_RESULT) $(VERIFY_PREV_RESULT)
+	$(CV) oj-resolve --exclude node_modules test/benchmark --config .competitive-verifier/config.toml > $(VERIFY_FILES)
+	$(CV) verify --verify-json $(VERIFY_FILES) --check-error --output $(VERIFY_RESULT) $(VERIFY_PREV_RESULT)
 
 URL = "http://127.0.0.1:4000"
 
@@ -38,7 +41,7 @@ serve: build verify
 	cp notebook.pdf .competitive-verifier/docs/static/
 	cp build/notebook.html .competitive-verifier/docs/static/
 	cp build/*.css .competitive-verifier/docs/static/
-	competitive-verifier docs $(VERIFY_RESULT) --verify-json $(VERIFY_FILES) --docs .competitive-verifier/docs --destination .competitive-verifier/_jekyll
+	$(CV) docs $(VERIFY_RESULT) --verify-json $(VERIFY_FILES) --docs .competitive-verifier/docs --destination .competitive-verifier/_jekyll
 	cd .competitive-verifier/_jekyll; \
 	bundle install; \
 	( sleep 5.5; \

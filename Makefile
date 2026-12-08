@@ -5,10 +5,18 @@ VERIFY_FILES = $(VERIFY_DIR)/verify_files.json
 VERIFY_RESULT = $(VERIFY_DIR)/result.json
 VERIFY_PREV_RESULT = $(if $(wildcard $(VERIFY_RESULT)),--prev-result $(VERIFY_RESULT))
 
+CHECK_PDF = python3 build/check_pdf.py notebook.pdf build/notebook.html
+
+# pdftotext があれば、PDF から行が欠落していないかも確認する
 build: notebook.pdf
+	@if command -v pdftotext > /dev/null; then \
+		echo "$(CHECK_PDF)"; $(CHECK_PDF); \
+	else \
+		echo "warning: pdftotext がないため、PDF の欠落チェックを省略します" >&2; \
+	fi
 
 check: notebook.pdf
-	python3 build/check_pdf.py notebook.pdf build/notebook.html
+	$(CHECK_PDF)
 
 verify: $(wildcard src/*/* test/* test/*/*)
 	clang-format -i test/*/*.test.cpp test/*.hpp

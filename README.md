@@ -34,8 +34,7 @@
 
 ### 事前にインストールするもの
 
-- node.js
-- npm
+- node.js・npm
     - `brew install node` / <https://learn.microsoft.com/ja-jp/windows/dev-environment/javascript/nodejs-on-wsl>
 - clang-format
     - `brew install clang-format` / `sudo apt install clang-format`
@@ -43,18 +42,14 @@
     - `npm install -g @vivliostyle/cli`
 - その他依存関係
     - `npm install`
+- pdftotext: PDF から行が欠落していないか確認する
+    - `brew install poppler` / `sudo apt install poppler-utils`
 - (使うなら) competitive-verifier
     - `uv tool install competitive-verifier`
-- (使うなら) pdftotext
-    - `brew install poppler` / `sudo apt install poppler-utils`
 
 ### PDF を生成する
 
 1. `make build`
-
-### PDF から行が欠落していないか確認する
-
-1. `make check`
 
 ### competitive-verifier で verify
 
